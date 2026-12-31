@@ -261,7 +261,8 @@ impl FrameDecoder {
             .read_into_buffer(frame, buf, &mut move |out| loop {
                 let (bytes_read, bytes_written, status) = lzw_reader.decode_bytes(data, out)?;
                 data = data.get(bytes_read..).unwrap_or_default();
-                if bytes_written > 0 || matches!(status, LzwStatus::NoProgress) {
+                // `Ok` without output only consumed codes, but `Done` never yields more pixels
+                if bytes_written > 0 || !matches!(status, LzwStatus::Ok) {
                     return Ok(bytes_written);
                 }
             })?;
